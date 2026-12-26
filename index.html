@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kiGmPo9V59SW+qfLOnxsT40F1sXVmTBdVcJj9mBIFXI=' blob:; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,"><title>Documentación técnica</title>
+<style>
+.fuera{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#dde4e3;color:#13272c;font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.fuera form{width:min(400px,calc(100vw - 36px));box-sizing:border-box;background:#fff;border:2px solid #13272c;padding:26px 28px 28px;display:grid;gap:14px}.fuera h1{margin:0;font:400 32px/1.1 Bahnschrift,"DIN Alternate","sans-serif-condensed","Roboto Condensed","Arial Narrow",sans-serif}.fuera p{margin:0}.fuera label{font-weight:600;display:grid;gap:6px}
+.fuera .linea{display:flex;border:1.5px solid #13272c;border-radius:3px;overflow:hidden}.fuera input[type=password],.fuera input[type=text]{flex:1;min-width:0;border:0;padding:12px 13px;font:inherit;font-size:18px;color:inherit;background:#fff;outline:0}.fuera .linea:focus-within{outline:2.5px solid #1746c8;outline-offset:2px}.fuera .linea button{border:0;background:#fff;padding:0 14px;font:inherit;font-size:15px;color:#14505a;cursor:pointer}
+.fuera .guarda{font-weight:400;display:flex;gap:10px;align-items:center}.fuera .guarda input{width:20px;height:20px;accent-color:#14505a;margin:0}.fuera .entra{border:0;border-radius:3px;background:#14505a;color:#fff;font:500 19px/1 Bahnschrift,"DIN Alternate","sans-serif-condensed","Roboto Condensed",sans-serif;padding:15px;cursor:pointer}.fuera .entra:hover{background:#0e3f48}.fuera .entra:disabled{opacity:.6}.fuera button:focus-visible,.fuera .guarda input:focus-visible{outline:2.5px solid #1746c8;outline-offset:2px}.fuera [role=alert]{color:#a3200d;min-height:1.5em}
+</style></head>
+<body class="fuera"><div id="raiz"><form id="puerta"><h1>Documentación técnica</h1><p>Acceso restringido. Introducir la contraseña.</p>
+<label>Contraseña<span class="linea"><input id="clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus><button type="button" id="ver">Ver</button></span></label>
+<label class="guarda"><input type="checkbox" id="guarda">Recordar en este dispositivo</label><button class="entra">Entrar</button><p role="alert" id="dice"></p></form></div><noscript>Esta página necesita JavaScript.</noscript>
+<script type="module">const C = {"indice":"fdf9d9eee51a1a099e7307b5","sal":"Oy/i1E7qDdIUY9DQP4FiNw==","vueltas":1200000,"iv":"AZfbWTfWOt/dTnXl","llave":"cufIs/XVGTOc4cA+9yWXPjxLvBE2cjtThQNAMSh1f12kZnpZ/zBbdpMyhO0hclbp"}, S = globalThis.crypto?.subtle, $ = i => document.getElementById(i), de64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), txt = new TextEncoder(), AES = 'AES-GCM';
+const base = modo => new Promise((si, no) => { const r = indexedDB.open('revision', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('k', modo).objectStore('k'); si(t) } }), espera = r => new Promise((si, no) => { r.onsuccess = () => si(r.result); r.onerror = no });
+const guardada = () => base('readonly').then(t => espera(t.get('llave'))).catch(() => null), guarda = k => base('readwrite').then(t => espera(t.put(k, 'llave'))).catch(() => { }), olvida = () => base('readwrite').then(t => espera(t.delete('llave'))).catch(() => { });
+const infla = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+async function coge(k, id, zip) {
+  let r; for (let i = 0; ; i++) try { r = await fetch('f/' + id); if (!r.ok) throw Error(r.status); r = await r.arrayBuffer(); break } catch (e) { if (i == 2) throw e; await new Promise(f => setTimeout(f, 600 * (i + 1))) }
+  const b = await S.decrypt({ name: AES, iv: new Uint8Array(r, 0, 12), additionalData: txt.encode(id) }, k, new Uint8Array(r, 12)); return zip ? infla(b) : b;
+}
+let dentro = null; const entra = k => dentro ??= abre(k).catch(e => { dentro = null; throw e });   // una sola vez, aunque la contraseña guardada y la escrita lleguen a la par
+async function abre(k) {
+  const M = JSON.parse(new TextDecoder().decode(await coge(k, C.indice, 1))), ya = {}, TRAE = n => ya[n] ??= M[n] ? coge(k, ...M[n]).catch(e => { delete ya[n]; throw e }) : Promise.reject(Error('No está: ' + n));
+  const A = JSON.parse(new TextDecoder().decode(await TRAE('app'))), U = {}; for (const [n, s] of A.modulos) U[n] = URL.createObjectURL(new Blob([s.replace(/'@([\w.-]+)@'/g, (_, d) => `'${U[d]}'`)], { type: 'text/javascript' }));
+  document.head.append(Object.assign(document.createElement('style'), { textContent: A.css })); const { arranca } = await import(U.app); await arranca(TRAE, $('raiz'), async () => { await olvida(); location.replace(location.pathname) });
+}
+const dice = t => { $('dice').textContent = t }, bot = document.querySelector('.entra');
+$('ver').onclick = () => { const c = $('clave'), v = c.type == 'password'; c.type = v ? 'text' : 'password'; $('ver').textContent = v ? 'Ocultar' : 'Ver'; c.focus() };
+$('puerta').onsubmit = async e => {
+  e.preventDefault(); dice(''); bot.disabled = true; bot.textContent = 'Abriendo'; await new Promise(f => setTimeout(f, 30)); const seguir = $('guarda')?.checked; let k;
+  if (dentro) return; try { const c = $('clave').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_-]+/g, '-'), q = await S.importKey('raw', txt.encode(c), 'PBKDF2', false, ['deriveKey']), w = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: de64(C.sal), iterations: C.vueltas }, q, { name: AES, length: 256 }, false, ['decrypt']); k = await S.importKey('raw', await S.decrypt({ name: AES, iv: de64(C.iv) }, w, de64(C.llave)), AES, false, ['decrypt']) } catch { bot.disabled = false; bot.textContent = 'Entrar'; dice('Contraseña incorrecta o incompleta.'); $('clave').select(); return }
+  try { await entra(k); if (seguir) await guarda(k) } catch (x) { console.error(x); bot.disabled = false; bot.textContent = 'Entrar'; dice('Contraseña correcta, pero la descarga ha fallado. Comprobar la conexión y reintentar.') }
+};
+if (!S || !globalThis.DecompressionStream || !globalThis.indexedDB) { bot.disabled = true; dice('Navegador no compatible. Utilizar una versión actual de Chrome, Edge, Firefox o Safari.') } else guardada().then(k => k && entra(k).catch(e => e.name == 'OperationError' ? olvida() : dice('Descarga fallida. Comprobar la conexión y recargar la página.')));
+</script></body></html>
